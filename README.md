@@ -152,7 +152,7 @@ Ohne Schlüssel startet die App trotzdem, Bruno antwortet dann mit einer Fehlerm
 
 ```bash
 npm run build      # Typprüfung (tsc -b) und Produktions-Build nach dist/
-npm run preview    # liefert dist/ lokal aus
+npm run preview    # liefert dist/ lokal aus (ohne /api/chat, Bruno braucht npm run dev oder Vercel)
 ```
 
 | Script            | Wirkung                                              |
@@ -166,14 +166,18 @@ npm run preview    # liefert dist/ lokal aus
 
 ```text
 index.html                     Einstieg der Single-Page-Anwendung
+vercel.json                    SPA-Rewrite: jede URL liefert index.html
+api/chat.ts                    Vercel-Funktion: Proxy zu OpenRouter, hält den API-Schlüssel
 src/main.tsx                   Start von React, BrowserRouter
-src/App.tsx                    Navigation und Routen
+src/App.tsx                    Navigation und Routen (PlatzBuchung und Trainer per React.lazy)
 src/seiten/                    Startseite, PlatzBuchung, TrainerUebersicht (Seiten der Routen)
 src/komponenten/               Navigation, Chatbox, NachrichtBlaeschen, KachelListe,
-                               BuchungsEntwurf, BuchungsListe, WetterLeiste
+                               BuchungsEntwurf, BuchungsListe, WetterLeiste, Ladeanzeige
 src/hooks/useAI.ts             Custom Hook: Chatverlauf, Streaming-Status, Fehler
 src/hooks/useWetter.ts         Custom Hook: Wettervorhersage mit loading/success/error
-src/utils/aiStream.ts          Streaming-Aufruf der OpenRouter-API (fetch, SSE)
+src/hooks/useDokumentTitel.ts  Custom Hook: Seitentitel pro Seite (in allen Seiten genutzt)
+src/utils/aiStream.ts          Streaming-Aufruf an /api/chat (fetch, SSE)
+src/utils/fehlertext.ts        ApiFehler und chatFehlertext(): verständliche Fehlermeldungen
 src/utils/wetterApi.ts         Abruf der Open-Meteo-Vorhersage, Umrechnung der Wettercodes
 src/utils/brunoPrompt.ts       System-Prompt für Bruno (Datum, Wetter, Belegung, Regeln)
 src/utils/datenblock.ts        liest den versteckten JSON-Block aus Brunos Antwort
@@ -208,6 +212,23 @@ src/daten/                     Plätze, Trainer, Geräte sowie Mock-Daten für d
   vom Code ausgelesen.
 - **KI schlägt vor, Code entscheidet.** Jede Buchung wird vor dem Speichern in
   `verfuegbarkeit.ts` nochmals geprüft, ohne sich auf Brunos Angaben zu verlassen.
+- **API-Schlüssel nur auf dem Server.** Der Browser ruft `/api/chat` auf. Auf Vercel nimmt die
+  Funktion `api/chat.ts` die Anfrage an, prüft sie (nur POST, Rollen, Länge), setzt Modell und
+  Schlüssel und reicht den Stream unverändert zurück. Lokal führt ein Plugin in `vite.config.ts`
+  dieselbe Funktion aus. Ein `VITE_`-Schlüssel wäre im JavaScript für alle lesbar. Offen:
+  Die Funktion ist öffentlich und hat kein Rate-Limit pro IP, deshalb sollte am OpenRouter-Schlüssel
+  ein Ausgabenlimit stehen.
+- **SPA-Routing.** `vercel.json` leitet alle Pfade auf `index.html`, damit ein Direktaufruf von
+  `/plaetze` oder `/trainer` nicht mit 404 endet. Unbekannte Pfade landen per React Router auf
+  der Startseite.
+- **Code Splitting.** `PlatzBuchung` und `TrainerUebersicht` werden mit `React.lazy` erst bei
+  Aufruf geladen, `Suspense` zeigt `Ladeanzeige`. Das Start-Bundle sank dadurch von 294 auf 266 kB.
+  Weil `main` beim Nachladen kurz fast leer war, sprang die Fußzeile (CLS 0,437). Eine
+  Mindesthöhe für `main` löst das.
+- **Verständliche Fehlertexte.** `aiStream.ts` wirft einen typisierten `ApiFehler` mit
+  Statuscode, `chatFehlertext()` macht daraus einen Satz (429: Bruno hat viel zu tun, 5xx:
+  Störung, `TypeError`: keine Verbindung). Rohtexte wie „API Fehler: 429“ erreichen die
+  Oberfläche nicht.
 - **Semantisches HTML und Barrierefreiheit.** `header`, `nav`, `main`, `section`, `article`,
   `aria-label` an Navigation und Bereichen, Text nur für Screenreader über `.visuell-versteckt`.
 
