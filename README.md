@@ -257,7 +257,10 @@ Für einen echten Einsatz im Verein wären noch nötig:
 | Person          | Aufgaben                                                                                                                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Jürgen          | Projektaufbau (Vite, React, Router), Startseite und Styling aus ESA 1, Platzbuchung, `useAI`-Hook und Streaming, Bruno-Prompt, Datenblock, Verfügbarkeitsprüfung, Kacheln, Chatbox  |
-| Mathias Rangger | README (Aufbau, Stand der Umsetzung, Anleitung für den API-Schlüssel, `.env.example`); Überarbeitung der Oberfläche (Farbschema mit WCAG-AA-Kontrast, Layout, mobile Ansicht, sichtbarer Fokus, Skip-Link, Footer); Wetter-API mit `wetterApi.ts` und `useWetter`-Hook (loading/success/error, Wetterleiste, Sperre der Außenplätze bei Regen und Schnee, Wetterort und Quellenhinweis); verständliche Fehlermeldung im Chat; Seitentitel pro Seite (`useDokumentTitel`); Fokus nach Seitenwechsel; `strict` und `.gitignore` |
+| Mathias Rangger | README (Aufbau, Stand der Umsetzung, Anleitung für den API-Schlüssel, `.env.example`); Überarbeitung der Oberfläche (Farbschema mit WCAG-AA-Kontrast, Layout, mobile Ansicht, sichtbarer Fokus, Skip-Link, Footer); Wetter-API mit `wetterApi.ts` und `useWetter`-Hook (loading/success/error, Wetterleiste, Sperre der Außenplätze bei Regen und Schnee, Wetterort und Quellenhinweis); verständliche Fehlermeldung im Chat; Seitentitel pro Seite (`useDokumentTitel`); Fokus nach Seitenwechsel; `strict` und `.gitignore`. **ESA 3:** Deployment auf Vercel (`vercel.json`, Umgebungsvariable), Proxy `api/chat.ts` mit Dev-Server-Plugin, Code Splitting mit `React.lazy`, `ApiFehler` und `chatFehlertext()`, Lighthouse-Messungen auf der Live-URL, Behebung von Layout-Sprung und `robots.txt`, README für ESA 3 |
+
+> **TODO:** Jürgens Anteil an ESA 3 (zum Beispiel Responsive Design und Barrierefreiheit) hier
+> in der Zeile „Jürgen“ ergänzen.
 
 ## Einsatz von KI
 
@@ -276,7 +279,7 @@ prüft der Code (siehe oben).
 | Person          | Tool / Modell | Art der Nutzung |
 | --------------- | ------------- | --------------- |
 | Jürgen          | Claude Code, Claude Opus 5.5 | Hilfe bei der Fehlersuche und Fehlerbehebung, bei Problemlösungen sowie Lösungsvorschläge |
-| Mathias Rangger | Claude Code, Claude Sonnet 5.5 | Unterstützung bei Planung und Umsetzung meiner oben genannten Änderungen (Code, Stylesheet und README-Texte) sowie bei der Prüfung von Build und Browser-Verhalten. Jede Änderung wurde mir vor dem Commit gezeigt und von mir freigegeben. |
+| Mathias Rangger | Claude Code, Claude Sonnet 5.5 | Unterstützung bei Planung und Umsetzung meiner oben genannten Änderungen (Code, Stylesheet und README-Texte) sowie bei der Prüfung von Build und Browser-Verhalten. Jede Änderung wurde mir vor dem Commit gezeigt und von mir freigegeben. Für ESA 3 zusätzlich: Einrichtung von Vercel, Proxy-Funktion, `React.lazy`, Fehlertexte, Lighthouse-Messungen und Fehlersuche (Layout-Sprung, `robots.txt`) sowie die README-Ergänzungen. Die Messwerte stammen aus echten Läufen gegen die Live-URL. |
 
 ## Persönlicher Rückblick
 
