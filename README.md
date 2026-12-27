@@ -1,9 +1,19 @@
 # TC Netzroller – Tennis Guide mit KI-Platzwart
 
-React-Anwendung eines fiktiven Tennisvereins, entstanden als Einsendeaufgabe 2 in
+React-Anwendung eines fiktiven Tennisvereins, entstanden als Einsendeaufgabe 2 und 3 in
 **SED502 Frontend Development** (FernFH, WS 2026/27, Gruppenarbeit). Die statische Vereinsseite
 aus ESA 1 wurde dafür mit React, TypeScript und React Router neu aufgebaut und um einen
 KI-Platzwart erweitert, mit dem Mitglieder Plätze, Trainer und Trainingsgeräte per Chat buchen.
+Für ESA 3 kamen Deployment auf Vercel, Code Splitting, verständliche Fehlertexte sowie
+Prüfungen zu Responsive Design und Barrierefreiheit dazu.
+
+## Live-Version
+
+**<https://tennis-guide-gamma.vercel.app/>**
+
+Die Anwendung läuft auf Vercel. Der API-Schlüssel für Bruno liegt dort als Umgebungsvariable
+`OPENROUTER_API_KEY` und gelangt nie in den Browser (siehe „API-Schlüssel“ und „Technische
+Entscheidungen“).
 
 ## Für wen ist die App?
 
@@ -43,6 +53,48 @@ Verein und zu den Grundlagen des Tennisspiels und buchen Plätze, ohne Formulare
 | KI-Feature mit Streaming                   | umgesetzt (Bruno über OpenRouter)                                     |
 | Externe REST-API mit loading/success/error | umgesetzt (Wetter von Open-Meteo, `useWetter`). Belegung ist Mock    |
 | `.env` für den API-Schlüssel               | umgesetzt (`.env.example` als Vorlage)                                |
+
+### Stand der Umsetzung (ESA 3)
+
+| Anforderung ESA 3                                    | Stand                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| Responsive ab 320 px, kein horizontaler Scrollbalken | umgesetzt, auf allen drei Seiten im Browser gemessen                        |
+| Lighthouse Accessibility und Performance ≥ 70        | umgesetzt (siehe Tabelle unten)                                             |
+| Semantisches HTML, Alt-Texte, Kontrast (WCAG 2.2 AA) | umgesetzt, keine Bilder ohne Alt-Text, kein Kontrastfehler gemessen         |
+| Tastaturbedienung, sichtbarer Fokus                  | umgesetzt (Skip-Link, Fokus nach Seitenwechsel, `:focus-visible`)           |
+| Deployment auf Vercel oder Netlify                   | umgesetzt, siehe Live-URL                                                   |
+| Fehlerfreier Build                                   | `npm run build` und `npm run lint` laufen ohne Fehler und Warnungen         |
+| Umgebungsvariablen in der Plattform                  | `OPENROUTER_API_KEY` in den Vercel-Projekteinstellungen                     |
+| SPA-Routing                                          | `vercel.json` mit Rewrite auf `index.html`                                  |
+| Code Splitting mit `React.lazy()` (mind. 2 Seiten)   | `PlatzBuchung` und `TrainerUebersicht`                                      |
+| Custom Hook in mehreren Komponenten                  | `useDokumentTitel` in allen drei Seiten                                     |
+| Benutzerfreundliche Fehlermeldungen                  | `chatFehlertext()` übersetzt API- und Netzwerkfehler in verständliche Sätze |
+
+### Lighthouse-Werte (Live-URL)
+
+Gemessen am 27.12.2026 mit Lighthouse 13.9 (Chrome headless, Standard-Throttling) gegen die
+deployte Adresse. Einzelne Läufe schwanken um einige Punkte.
+
+| Seite        | Gerät   | Performance | Accessibility | Best Practices | SEO |
+| ------------ | ------- | ----------- | ------------- | -------------- | --- |
+| Start        | mobil   | 99          | 100           | 100            | 100 |
+| Start        | Desktop | 100         | 100           | 100            | 100 |
+| Platz buchen | mobil   | 100         | 100           | 100            | 100 |
+| Platz buchen | Desktop | 99          | 100           | 100            | 100 |
+| Trainer      | mobil   | 98          | 100           | 100            | 100 |
+| Trainer      | Desktop | 100         | 100           | 100            | 100 |
+
+Ein Layout-Sprung beim Nachladen der Seiten (CLS 0,437 auf „Platz buchen“, Desktop) wurde mit
+einer Mindesthöhe für `main` behoben (jetzt 0,08). Die `robots.txt` lag zuerst nicht vor, weil
+der SPA-Rewrite sie durch die `index.html` ersetzte.
+
+> **TODO vor der Abgabe:** Lighthouse-Screenshot (Performance und Accessibility) aus Chrome
+> DevTools hier einfügen, zum Beispiel `docs/lighthouse.png`.
+
+### Screenshots
+
+> **TODO vor der Abgabe:** Screenshots der Startseite, der Platzbuchung und der Trainerseite
+> auf Desktop und Mobil in `docs/` ablegen und hier einbinden.
 
 ## Voraussetzungen
 
@@ -204,6 +256,19 @@ prüft der Code (siehe oben).
 | --------------- | ------------- | --------------- |
 | Jürgen          | Claude Code, Claude Opus 5.5 | Hilfe bei der Fehlersuche und Fehlerbehebung, bei Problemlösungen sowie Lösungsvorschläge |
 | Mathias Rangger | Claude Code, Claude Sonnet 5.5 | Unterstützung bei Planung und Umsetzung meiner oben genannten Änderungen (Code, Stylesheet und README-Texte) sowie bei der Prüfung von Build und Browser-Verhalten. Jede Änderung wurde mir vor dem Commit gezeigt und von mir freigegeben. |
+
+## Persönlicher Rückblick
+
+Maximal 200 Wörter pro Person: Was habe ich in diesem Semester gelernt, und was würde ich beim
+nächsten Projekt anders machen?
+
+### Jürgen
+
+> **TODO:** Rückblick eintragen.
+
+### Mathias Rangger
+
+> **TODO:** Rückblick eintragen.
 
 ## Hinweis
 
