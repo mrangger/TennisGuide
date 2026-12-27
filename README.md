@@ -1,9 +1,19 @@
 # TC Netzroller – Tennis Guide mit KI-Platzwart
 
-React-Anwendung eines fiktiven Tennisvereins, entstanden als Einsendeaufgabe 2 in
+React-Anwendung eines fiktiven Tennisvereins, entstanden als Einsendeaufgabe 2 und 3 in
 **SED502 Frontend Development** (FernFH, WS 2026/27, Gruppenarbeit). Die statische Vereinsseite
 aus ESA 1 wurde dafür mit React, TypeScript und React Router neu aufgebaut und um einen
 KI-Platzwart erweitert, mit dem Mitglieder Plätze, Trainer und Trainingsgeräte per Chat buchen.
+Für ESA 3 kamen Deployment auf Vercel, Code Splitting, verständliche Fehlertexte sowie
+Prüfungen zu Responsive Design und Barrierefreiheit dazu.
+
+## Live-Version
+
+**<https://tennis-guide-gamma.vercel.app/>**
+
+Die Anwendung läuft auf Vercel. Der API-Schlüssel für Bruno liegt dort als Umgebungsvariable
+`OPENROUTER_API_KEY` und gelangt nie in den Browser (siehe „API-Schlüssel“ und „Technische
+Entscheidungen“).
 
 ## Für wen ist die App?
 
@@ -43,6 +53,48 @@ Verein und zu den Grundlagen des Tennisspiels und buchen Plätze, ohne Formulare
 | KI-Feature mit Streaming                   | umgesetzt (Bruno über OpenRouter)                                     |
 | Externe REST-API mit loading/success/error | umgesetzt (Wetter von Open-Meteo, `useWetter`). Belegung ist Mock    |
 | `.env` für den API-Schlüssel               | umgesetzt (`.env.example` als Vorlage)                                |
+
+### Stand der Umsetzung (ESA 3)
+
+| Anforderung ESA 3                                    | Stand                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| Responsive ab 320 px, kein horizontaler Scrollbalken | umgesetzt, auf allen drei Seiten im Browser gemessen                        |
+| Lighthouse Accessibility und Performance ≥ 70        | umgesetzt (siehe Tabelle unten)                                             |
+| Semantisches HTML, Alt-Texte, Kontrast (WCAG 2.2 AA) | umgesetzt, keine Bilder ohne Alt-Text, kein Kontrastfehler gemessen         |
+| Tastaturbedienung, sichtbarer Fokus                  | umgesetzt (Skip-Link, Fokus nach Seitenwechsel, `:focus-visible`)           |
+| Deployment auf Vercel oder Netlify                   | umgesetzt, siehe Live-URL                                                   |
+| Fehlerfreier Build                                   | `npm run build` und `npm run lint` laufen ohne Fehler und Warnungen         |
+| Umgebungsvariablen in der Plattform                  | `OPENROUTER_API_KEY` in den Vercel-Projekteinstellungen                     |
+| SPA-Routing                                          | `vercel.json` mit Rewrite auf `index.html`                                  |
+| Code Splitting mit `React.lazy()` (mind. 2 Seiten)   | `PlatzBuchung` und `TrainerUebersicht`                                      |
+| Custom Hook in mehreren Komponenten                  | `useDokumentTitel` in allen drei Seiten                                     |
+| Benutzerfreundliche Fehlermeldungen                  | `chatFehlertext()` übersetzt API- und Netzwerkfehler in verständliche Sätze |
+
+### Lighthouse-Werte (Live-URL)
+
+Gemessen am 27.12.2026 mit Lighthouse 13.9 (Chrome headless, Standard-Throttling) gegen die
+deployte Adresse. Einzelne Läufe schwanken um einige Punkte.
+
+| Seite        | Gerät   | Performance | Accessibility | Best Practices | SEO |
+| ------------ | ------- | ----------- | ------------- | -------------- | --- |
+| Start        | mobil   | 99          | 100           | 100            | 100 |
+| Start        | Desktop | 100         | 100           | 100            | 100 |
+| Platz buchen | mobil   | 100         | 100           | 100            | 100 |
+| Platz buchen | Desktop | 99          | 100           | 100            | 100 |
+| Trainer      | mobil   | 98          | 100           | 100            | 100 |
+| Trainer      | Desktop | 100         | 100           | 100            | 100 |
+
+Ein Layout-Sprung beim Nachladen der Seiten (CLS 0,437 auf „Platz buchen“, Desktop) wurde mit
+einer Mindesthöhe für `main` behoben (jetzt 0,08). Die `robots.txt` lag zuerst nicht vor, weil
+der SPA-Rewrite sie durch die `index.html` ersetzte.
+
+> **TODO vor der Abgabe:** Lighthouse-Screenshot (Performance und Accessibility) aus Chrome
+> DevTools hier einfügen, zum Beispiel `docs/lighthouse.png`.
+
+### Screenshots
+
+> **TODO vor der Abgabe:** Screenshots der Startseite, der Platzbuchung und der Trainerseite
+> auf Desktop und Mobil in `docs/` ablegen und hier einbinden.
 
 ## Voraussetzungen
 
@@ -100,7 +152,7 @@ Ohne Schlüssel startet die App trotzdem, Bruno antwortet dann mit einer Fehlerm
 
 ```bash
 npm run build      # Typprüfung (tsc -b) und Produktions-Build nach dist/
-npm run preview    # liefert dist/ lokal aus
+npm run preview    # liefert dist/ lokal aus (ohne /api/chat, Bruno braucht npm run dev oder Vercel)
 ```
 
 | Script            | Wirkung                                              |
@@ -114,14 +166,18 @@ npm run preview    # liefert dist/ lokal aus
 
 ```text
 index.html                     Einstieg der Single-Page-Anwendung
+vercel.json                    SPA-Rewrite: jede URL liefert index.html
+api/chat.ts                    Vercel-Funktion: Proxy zu OpenRouter, hält den API-Schlüssel
 src/main.tsx                   Start von React, BrowserRouter
-src/App.tsx                    Navigation und Routen
+src/App.tsx                    Navigation und Routen (PlatzBuchung und Trainer per React.lazy)
 src/seiten/                    Startseite, PlatzBuchung, TrainerUebersicht (Seiten der Routen)
 src/komponenten/               Navigation, Chatbox, NachrichtBlaeschen, KachelListe,
-                               BuchungsEntwurf, BuchungsListe, WetterLeiste
+                               BuchungsEntwurf, BuchungsListe, WetterLeiste, Ladeanzeige
 src/hooks/useAI.ts             Custom Hook: Chatverlauf, Streaming-Status, Fehler
 src/hooks/useWetter.ts         Custom Hook: Wettervorhersage mit loading/success/error
-src/utils/aiStream.ts          Streaming-Aufruf der OpenRouter-API (fetch, SSE)
+src/hooks/useDokumentTitel.ts  Custom Hook: Seitentitel pro Seite (in allen Seiten genutzt)
+src/utils/aiStream.ts          Streaming-Aufruf an /api/chat (fetch, SSE)
+src/utils/fehlertext.ts        ApiFehler und chatFehlertext(): verständliche Fehlermeldungen
 src/utils/wetterApi.ts         Abruf der Open-Meteo-Vorhersage, Umrechnung der Wettercodes
 src/utils/brunoPrompt.ts       System-Prompt für Bruno (Datum, Wetter, Belegung, Regeln)
 src/utils/datenblock.ts        liest den versteckten JSON-Block aus Brunos Antwort
@@ -156,6 +212,23 @@ src/daten/                     Plätze, Trainer, Geräte sowie Mock-Daten für d
   vom Code ausgelesen.
 - **KI schlägt vor, Code entscheidet.** Jede Buchung wird vor dem Speichern in
   `verfuegbarkeit.ts` nochmals geprüft, ohne sich auf Brunos Angaben zu verlassen.
+- **API-Schlüssel nur auf dem Server.** Der Browser ruft `/api/chat` auf. Auf Vercel nimmt die
+  Funktion `api/chat.ts` die Anfrage an, prüft sie (nur POST, Rollen, Länge), setzt Modell und
+  Schlüssel und reicht den Stream unverändert zurück. Lokal führt ein Plugin in `vite.config.ts`
+  dieselbe Funktion aus. Ein `VITE_`-Schlüssel wäre im JavaScript für alle lesbar. Offen:
+  Die Funktion ist öffentlich und hat kein Rate-Limit pro IP, deshalb sollte am OpenRouter-Schlüssel
+  ein Ausgabenlimit stehen.
+- **SPA-Routing.** `vercel.json` leitet alle Pfade auf `index.html`, damit ein Direktaufruf von
+  `/plaetze` oder `/trainer` nicht mit 404 endet. Unbekannte Pfade landen per React Router auf
+  der Startseite.
+- **Code Splitting.** `PlatzBuchung` und `TrainerUebersicht` werden mit `React.lazy` erst bei
+  Aufruf geladen, `Suspense` zeigt `Ladeanzeige`. Das Start-Bundle sank dadurch von 294 auf 266 kB.
+  Weil `main` beim Nachladen kurz fast leer war, sprang die Fußzeile (CLS 0,437). Eine
+  Mindesthöhe für `main` löst das.
+- **Verständliche Fehlertexte.** `aiStream.ts` wirft einen typisierten `ApiFehler` mit
+  Statuscode, `chatFehlertext()` macht daraus einen Satz (429: Bruno hat viel zu tun, 5xx:
+  Störung, `TypeError`: keine Verbindung). Rohtexte wie „API Fehler: 429“ erreichen die
+  Oberfläche nicht.
 - **Semantisches HTML und Barrierefreiheit.** `header`, `nav`, `main`, `section`, `article`,
   `aria-label` an Navigation und Bereichen, Text nur für Screenreader über `.visuell-versteckt`.
 
@@ -184,7 +257,10 @@ Für einen echten Einsatz im Verein wären noch nötig:
 | Person          | Aufgaben                                                                                                                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Jürgen          | Projektaufbau (Vite, React, Router), Startseite und Styling aus ESA 1, Platzbuchung, `useAI`-Hook und Streaming, Bruno-Prompt, Datenblock, Verfügbarkeitsprüfung, Kacheln, Chatbox  |
-| Mathias Rangger | README (Aufbau, Stand der Umsetzung, Anleitung für den API-Schlüssel, `.env.example`); Überarbeitung der Oberfläche (Farbschema mit WCAG-AA-Kontrast, Layout, mobile Ansicht, sichtbarer Fokus, Skip-Link, Footer); Wetter-API mit `wetterApi.ts` und `useWetter`-Hook (loading/success/error, Wetterleiste, Sperre der Außenplätze bei Regen und Schnee, Wetterort und Quellenhinweis); verständliche Fehlermeldung im Chat; Seitentitel pro Seite (`useDokumentTitel`); Fokus nach Seitenwechsel; `strict` und `.gitignore` |
+| Mathias Rangger | README (Aufbau, Stand der Umsetzung, Anleitung für den API-Schlüssel, `.env.example`); Überarbeitung der Oberfläche (Farbschema mit WCAG-AA-Kontrast, Layout, mobile Ansicht, sichtbarer Fokus, Skip-Link, Footer); Wetter-API mit `wetterApi.ts` und `useWetter`-Hook (loading/success/error, Wetterleiste, Sperre der Außenplätze bei Regen und Schnee, Wetterort und Quellenhinweis); verständliche Fehlermeldung im Chat; Seitentitel pro Seite (`useDokumentTitel`); Fokus nach Seitenwechsel; `strict` und `.gitignore`. **ESA 3:** Deployment auf Vercel (`vercel.json`, Umgebungsvariable), Proxy `api/chat.ts` mit Dev-Server-Plugin, Code Splitting mit `React.lazy`, `ApiFehler` und `chatFehlertext()`, Lighthouse-Messungen auf der Live-URL, Behebung von Layout-Sprung und `robots.txt`, README für ESA 3 |
+
+> **TODO:** Jürgens Anteil an ESA 3 (zum Beispiel Responsive Design und Barrierefreiheit) hier
+> in der Zeile „Jürgen“ ergänzen.
 
 ## Einsatz von KI
 
@@ -203,7 +279,20 @@ prüft der Code (siehe oben).
 | Person          | Tool / Modell | Art der Nutzung |
 | --------------- | ------------- | --------------- |
 | Jürgen          | Claude Code, Claude Opus 5.5 | Hilfe bei der Fehlersuche und Fehlerbehebung, bei Problemlösungen sowie Lösungsvorschläge |
-| Mathias Rangger | Claude Code, Claude Sonnet 5.5 | Unterstützung bei Planung und Umsetzung meiner oben genannten Änderungen (Code, Stylesheet und README-Texte) sowie bei der Prüfung von Build und Browser-Verhalten. Jede Änderung wurde mir vor dem Commit gezeigt und von mir freigegeben. |
+| Mathias Rangger | Claude Code, Claude Sonnet 5.5 | Unterstützung bei Planung und Umsetzung meiner oben genannten Änderungen (Code, Stylesheet und README-Texte) sowie bei der Prüfung von Build und Browser-Verhalten. Jede Änderung wurde mir vor dem Commit gezeigt und von mir freigegeben. Für ESA 3 zusätzlich: Einrichtung von Vercel, Proxy-Funktion, `React.lazy`, Fehlertexte, Lighthouse-Messungen und Fehlersuche (Layout-Sprung, `robots.txt`) sowie die README-Ergänzungen. Die Messwerte stammen aus echten Läufen gegen die Live-URL. |
+
+## Persönlicher Rückblick
+
+Maximal 200 Wörter pro Person: Was habe ich in diesem Semester gelernt, und was würde ich beim
+nächsten Projekt anders machen?
+
+### Jürgen
+
+> **TODO:** Rückblick eintragen.
+
+### Mathias Rangger
+
+> **TODO:** Rückblick eintragen.
 
 ## Hinweis
 
